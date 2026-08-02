@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIKUGAWA sampling survey ― 植物とサウンドのマップ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  #map { position: absolute; top: 56px; bottom: 0; left: 0; right: 0; }
+  header {
+    height: 56px; display: flex; align-items: center; gap: 12px;
+    padding: 0 16px; background: #1b2a1f; color: #fff; box-sizing: border-box;
+  }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header p { font-size: 12px; margin: 0; opacity: .75; }
+  .combined-legend {
+    background: rgba(255,255,255,.97); border-radius: 8px; padding: 10px 12px;
+    font-size: 13px; box-shadow: 0 1px 6px rgba(0,0,0,.3); line-height: 1.9;
+    min-width: 180px;
+  }
+  .combined-legend label {
+    display: flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .combined-legend input[type="checkbox"] { margin: 0; cursor: pointer; }
+  .combined-legend .dot {
+    display: inline-block; width: 11px; height: 11px; border-radius: 50%;
+    border: 1px solid rgba(0,0,0,.15); flex: none;
+  }
+  .popup-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .popup-text { font-size: 13px; white-space: pre-line; margin: 6px 0; color: #333; }
+  .popup-img { width: 100%; max-width: 100%; border-radius: 6px; margin-top: 4px; display:block; box-sizing: border-box; }
+  .popup-img.hidden { display: none; }
+  .popup-audio-wrap { margin-top: 8px; }
+  .popup-audio-wrap iframe { width: 100%; height: 80px; border: 0; border-radius: 6px; box-sizing: border-box; }
+  .no-audio { font-size: 12px; color: #b00020; margin-top: 6px; }
+  .no-photo {
+    font-size: 12px; color: #999; margin-top: 6px; padding: 18px 0;
+    text-align: center; background: #f2f2f2; border-radius: 6px;
+  }
+  .leaflet-popup-content {
+    margin: 12px 14px;
+    width: 320px !important;
+    height: 300px;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+  .leaflet-popup-content-wrapper { border-radius: 10px; }
+  .badge-icon {
+    display: flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
+    font-size: 15px; line-height: 1;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>KIKUGAWA sampling survey</h1>
+    <p>Informal Green and Urban Soundscape</p>
+  </div>
+</header>
+
+<div id="map"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js"></script>
+<script>
+  const map = L.map('map', { zoomControl: true }).setView([36.5528, 136.6598], 17);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 20,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  // 雑草(日付フォルダ)の表示ラベルは動的に生成(YYYY/MM/DD)。木質個体・FRは固定ラベル。
+  const FIXED_LABELS = {
+    "IG_2026Wood": "Informal Green (Woody)",
+    "US_2026": "Urban Soundscape"
+  };
+
+  function weedLabel(folder) {
+    // IG_20260409 のような "IG_"+年4桁+月2桁+日2桁 を分解する
+    const m = folder.match(/^IG_(\d{4})(\d{2})(\d{2})$/);
+    if (!m) return folder;
+    return "Informal Green (" + m[1] + "/" + m[2] + "/" + m[3] + ")";
+  }
+
+  // フォルダごとのピクトサイン種別
+  const FOLDER_ICON_TYPE_DEFAULT = "plant";
+  const FOLDER_ICON_TYPE = {
+    "US_2026": "sound",
+    "IG_2026Wood": "tree"
+  };
+
+  // 雑草(日付フォルダ)を判定する正規表現。IG_20260409のような "IG_"+8桁の日付。
+  const WEED_FOLDER_RE = /^IG_\d{8}$/;
+
+  // プロット色: マイマップ側で各レイヤに設定された色をそのまま使う
+  // (data.js の各ポイントに color として反映済み)。
+  function buildFolderColors() {
+    const colors = {};
+    MAP_POINTS.forEach(function (p) {
+      if (!colors[p.folder]) colors[p.folder] = p.color;
+    });
+    return colors;
+  }
+
+  const FOLDER_COLOR = buildFolderColors();
+
+  // 凡例・チェックボックスに表示する順番(時系列の雑草 → 雑草(木質) → フィールドレコーディング)
+  const FOLDER_ORDER = Array.from(new Set(MAP_POINTS.map(function (p) { return p.folder; })))
+    .filter(function (f) { return WEED_FOLDER_RE.test(f); })
+    .sort()
+    .concat(["IG_2026Wood", "US_2026"]);
+
+  const FOLDER_LABELS = {};
+  FOLDER_ORDER.forEach(function (f) {
+    FOLDER_LABELS[f] = FIXED_LABELS[f] || weedLabel(f);
+  });
+
+  // 白抜きのピクトグラム風SVG(植物・音の波長・木)
+  const ICON_SVG = {
+    plant: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 21V11"/>' +
+      '<path d="M12 11C12 6 8 4 4 4c0 5 3 8 8 8"/>' +
+      '<path d="M12 14C12 10 15 8 19 8c0 4.5-3 7-7 7"/>' +
+      '</svg>',
+    sound: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">' +
+      '<line x1="3" y1="12" x2="3" y2="12"/>' +
+      '<path d="M6 9v6"/>' +
+      '<path d="M9.5 5.5v13"/>' +
+      '<path d="M13 8.5v7"/>' +
+      '<path d="M16.5 3.5v17"/>' +
+      '<path d="M20 10v4"/>' +
+      '</svg>',
+    tree: '<svg viewBox="0 0 24 24" width="17" height="17" fill="#fff" stroke="none">' +
+      '<path d="M12 2L6.5 11h2.6L4.5 19H11v3h2v-3h6.5l-4.6-8h2.6z"/>' +
+      '</svg>'
+  };
+
+  const layerGroups = {};
+  const bounds = [];
+
+  function makeIcon(p) {
+    const type = FOLDER_ICON_TYPE[p.folder] || FOLDER_ICON_TYPE_DEFAULT;
+    const svg = ICON_SVG[type];
+    return L.divIcon({
+      className: '',
+      html: '<div class="badge-icon" style="background:' + p.color + '">' + svg + '</div>',
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, -14]
+    });
+  }
+
+  MAP_POINTS.forEach(function (p) {
+    p.color = FOLDER_COLOR[p.folder] || p.color;
+  });
+
+  MAP_POINTS.forEach(function (p) {
+    const folder = p.folder;
+    if (!layerGroups[folder]) {
+      layerGroups[folder] = L.layerGroup().addTo(map);
+    }
+
+    const marker = L.marker([p.lat, p.lng], { icon: makeIcon(p) });
+
+    let html = '<div class="popup-title">' + escapeHtml(p.name) + '</div>';
+    if (p.text) {
+      html += '<div class="popup-text">' + escapeHtml(p.text) + '</div>';
+    }
+    if (p.images && p.images.length) {
+      p.images.forEach(function (src) {
+        html += '<img class="popup-img" src="' + src + '" loading="lazy" ' +
+          'onerror="this.onerror=null;this.outerHTML=\'&lt;div class=&quot;no-photo&quot;&gt;写真未配置&lt;/div&gt;\';">';
+      });
+    } else if (folder !== 'US_2026') {
+      html += '<div class="no-photo">写真未配置</div>';
+    }
+    if (folder === 'US_2026') {
+      if (p.driveId) {
+        html += '<div class="popup-audio-wrap">' +
+          '<iframe src="https://drive.google.com/file/d/' + p.driveId + '/preview" allow="autoplay"></iframe>' +
+          '</div>';
+      } else {
+        html += '<div class="no-audio">※ 音源が未登録です</div>';
+      }
+    }
+
+    marker.bindPopup(html, { maxWidth: 320, minWidth: 320 });
+    marker.addTo(layerGroups[folder]);
+    bounds.push([p.lat, p.lng]);
+  });
+
+  if (bounds.length) {
+    map.fitBounds(bounds, { padding: [30, 30] });
+  }
+
+  // 凡例とレイヤ切り替えチェックボックスを1つにまとめたカスタムコントロール
+  const CombinedLegend = L.Control.extend({
+    options: { position: 'topright' },
+    onAdd: function () {
+      const container = L.DomUtil.create('div', 'combined-legend');
+      FOLDER_ORDER.forEach(function (folder) {
+        if (!layerGroups[folder]) return;
+        const row = L.DomUtil.create('label', '', container);
+        const checkbox = L.DomUtil.create('input', '', row);
+        checkbox.type = 'checkbox';
+        checkbox.checked = true;
+        checkbox.addEventListener('change', function () {
+          if (checkbox.checked) {
+            map.addLayer(layerGroups[folder]);
+          } else {
+            map.removeLayer(layerGroups[folder]);
+          }
+        });
+        const dot = L.DomUtil.create('span', 'dot', row);
+        dot.style.background = FOLDER_COLOR[folder] || '#3388ff';
+        row.appendChild(document.createTextNode(FOLDER_LABELS[folder] || folder));
+      });
+      L.DomEvent.disableClickPropagation(container);
+      return container;
+    }
+  });
+  map.addControl(new CombinedLegend());
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+</script>
+
+</body>
+</html>
