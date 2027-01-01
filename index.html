@@ -20,11 +20,13 @@
   .legend input { margin: 0; accent-color: #111; }
   .legend .n { margin-left: auto; padding-left: 12px; color: #666; font-variant-numeric: tabular-nums; }
 
-  /* 背景は建物だけの黒、点はマイマップのレイヤ色。木本だけ四角にして形でも見分ける */
-  .pin { box-sizing: border-box; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid #fff; background: var(--c); color: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
-  .pin.tree { border-radius: 4px; }
-  .legend .pin { width: 20px; height: 20px; flex: none; border: 0; box-shadow: none; }
-  .legend .pin svg { width: 12px; height: 12px; }
+  /* 色=調査日、形=種類(植物は塗りの点、木本は四角、音は輪)。白いふちで黒い建物の上でも読めるようにする */
+  .pin { display: block; width: 28px; height: 28px; overflow: visible; }
+  .leaflet-marker-icon .pin { transition: transform .12s; }
+  .leaflet-marker-icon:hover .pin, .leaflet-marker-icon:focus-visible .pin { transform: scale(1.35); }
+  .legend .pin { width: 22px; height: 22px; flex: none; }
+  .legend h2 { font-size: 11px; font-weight: 400; color: #666; margin: 8px 0 2px; }
+  .legend h2:first-child { margin-top: 0; }
 
   .leaflet-popup-content-wrapper { border-radius: 0; border: 1px solid #111; box-shadow: none; }
   .leaflet-popup-content { margin: 14px; max-height: 56vh; overflow-y: auto; }
@@ -62,24 +64,30 @@
     attribution: '<a href="https://maps.gsi.go.jp/development/vt.html">国土地理院 最適化ベクトルタイル</a>を加工して作成'
   }).addTo(map);
 
-  const SVG = {
-    plant: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 6 8 4 4 4c0 5 3 8 8 8"/><path d="M12 14C12 10 15 8 19 8c0 4.5-3 7-7 7"/></svg>',
-    tree: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2L6.5 11h2.6L4.5 19H11v3h2v-3h6.5l-4.6-8h2.6z"/></svg>',
-    sound: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9v6M9.5 5.5v13M13 8.5v7M16.5 3.5v17M20 10v4"/></svg>'
-  };
   const typeOf = f => f.startsWith('US_') ? 'sound' : /Wood$/.test(f) ? 'tree' : 'plant';
+  const TYPES = { plant: 'Informal Green', tree: 'Informal Green (Woody)', sound: 'Urban Soundscape' };
 
-  function labelOf(f) {
-    const d = f.match(/^IG_(\d{4})(\d{2})(\d{2})$/);
-    if (d) return `Informal Green (${d[1]}/${d[2]}/${d[3]})`;
-    const y = f.match(/^(IG|US)_(\d{4})/);
-    if (!y) return f;
-    return (y[1] === 'US' ? 'Urban Soundscape' : 'Informal Green (Woody)') + (y[2] === '2026' ? '' : ' ' + y[2]);
+  // 調査日(YYYYMMDD)。植物はフォルダ名、音は名前の先頭6桁から読む。木本は調査日をまたいで記録しているため日付なし
+  function dateOf(p) {
+    const m = p.folder.match(/^IG_(\d{8})$/);
+    if (m) return m[1];
+    const n = typeOf(p.folder) === 'sound' && p.name.match(/^(\d{6})_/);
+    return n ? '20' + n[1] : '';
   }
-  const rank = f => ({ plant: 0, tree: 1, sound: 2 })[typeOf(f)] + f;
+  // 調査日の古い順に割り当てる色。彩度を抑えてトーンをそろえている
+  const PALETTE = ['#B3B84A', '#2C7A5B', '#5FA0D6', '#CC5F36', '#6F4A91', '#C2628A', '#4FA3A8', '#A57C4A'];
+  const NO_DATE = '#85817A';
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#37474F';
-  const pin = (f, c) => `<div class="pin ${typeOf(f)}" style="--c:${hex(c)}">${SVG[typeOf(f)]}</div>`;
+  const SHAPE = {
+    plant: '<circle cx="14" cy="14" r="5.5"/>',
+    tree: '<rect x="8.75" y="8.75" width="10.5" height="10.5"/>',
+    sound: '<circle cx="14" cy="14" r="6.25"/>'
+  };
+  function pin(type, color) {
+    const casing = `fill="#fff" stroke="#fff" stroke-width="${type === 'sound' ? 6.5 : 3.5}"`;
+    const mark = type === 'sound' ? `fill="none" stroke="${color}" stroke-width="3"` : `fill="${color}"`;
+    return `<svg class="pin" viewBox="0 0 28 28" aria-hidden="true"><g ${casing}>${SHAPE[type]}</g><g ${mark}>${SHAPE[type]}</g></svg>`;
+  }
 
   function popupHtml(p) {
     let h = `<div class="popup-title">${esc(p.name)}</div>`;
@@ -114,19 +122,27 @@
     return nodes.get(p);
   }
 
-  const layers = {};   // folder -> {group, color, count}
+  const items = [];    // {p, type, date, marker}
+  const off = new Set();    // 凡例で消している種類・調査日
+  let colors = {};
+
   function addPoints(points) {
     points.forEach(p => {
       if (!isFinite(p.lat) || !isFinite(p.lng)) return;
-      const l = layers[p.folder] || (layers[p.folder] = { group: L.layerGroup().addTo(map), color: p.color, count: 0 });
-      l.count++;
       const w = Math.min(340, window.innerWidth - 70);
-      L.marker([p.lat, p.lng], {
-        title: p.name, alt: p.name,
-        icon: L.divIcon({ className: '', html: pin(p.folder, l.color), iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12] })
-      }).bindPopup(() => popupNode(p), { minWidth: w, maxWidth: w }).addTo(l.group);
+      const marker = L.marker([p.lat, p.lng], { title: p.name, alt: p.name }).bindPopup(() => popupNode(p), { minWidth: w, maxWidth: w });
+      items.push({ p, type: typeOf(p.folder), date: dateOf(p), marker });
     });
-    drawLegend();
+    const dates = [...new Set(items.map(t => t.date).filter(Boolean))].sort();
+    colors = Object.fromEntries(dates.map((d, i) => [d, PALETTE[i % PALETTE.length]]));
+    items.forEach(t => t.marker.setIcon(L.divIcon({
+      className: '', html: pin(t.type, colors[t.date] || NO_DATE), iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -6]
+    })));
+    applyFilter();
+    drawLegend(dates);
+  }
+  function applyFilter() {
+    items.forEach(t => off.has(t.type) || off.has(t.date) ? t.marker.remove() : t.marker.addTo(map));
   }
 
   const box = L.DomUtil.create('details', 'legend');
@@ -136,16 +152,20 @@
   const Legend = L.Control.extend({ options: { position: 'topright' }, onAdd: () => box });
   map.addControl(new Legend());
 
-  function drawLegend() {
+  function drawLegend(dates) {
     const body = box.querySelector('.legend-body');
     body.textContent = '';
-    Object.keys(layers).sort((a, b) => rank(a) < rank(b) ? -1 : 1).forEach(f => {
-      const l = layers[f], row = L.DomUtil.create('label', '', body);
-      row.innerHTML = `<input type="checkbox">${pin(f, l.color)}<span>${esc(labelOf(f))}</span><span class="n">${l.count}</span>`;
-      const cb = row.firstChild;
-      cb.checked = map.hasLayer(l.group);
-      cb.onchange = () => cb.checked ? map.addLayer(l.group) : map.removeLayer(l.group);
-    });
+    const head = t => { L.DomUtil.create('h2', '', body).textContent = t; };
+    const row = (key, icon, label, n) => {
+      const r = L.DomUtil.create('label', '', body);
+      r.innerHTML = `<input type="checkbox">${icon}<span>${label}</span><span class="n">${n}</span>`;
+      r.firstChild.checked = !off.has(key);
+      r.firstChild.onchange = e => { e.target.checked ? off.delete(key) : off.add(key); applyFilter(); };
+    };
+    head('種類');
+    Object.keys(TYPES).forEach(t => row(t, pin(t, t === 'tree' ? NO_DATE : '#111'), TYPES[t], items.filter(x => x.type === t).length));
+    head('調査日');
+    dates.forEach(d => row(d, pin('plant', colors[d]), `${d.slice(0, 4)}/${d.slice(4, 6)}/${d.slice(6)}`, items.filter(x => x.date === d).length));
   }
 
   addPoints(MAP_POINTS);
