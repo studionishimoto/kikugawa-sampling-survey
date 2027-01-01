@@ -11,8 +11,7 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #111; }
   h1 { font-size: 15px; margin: 0; font-weight: 600; }
   header p { font-size: 12px; margin: 2px 0 0; color: #555; }
-  #map { flex: 1; min-height: 0; background: #f4f4f4; font-family: inherit; }
-  .leaflet-tile-pane { filter: grayscale(1) contrast(1.08); }
+  #map { flex: 1; min-height: 0; background: #fff; font-family: inherit; }
 
   .legend { background: #fff; border: 1px solid #111; font-size: 13px; }
   .legend summary { padding: 10px 12px; cursor: pointer; font-weight: 600; }
@@ -21,7 +20,7 @@
   .legend input { margin: 0; accent-color: #111; }
   .legend .n { margin-left: auto; padding-left: 12px; color: #666; font-variant-numeric: tabular-nums; }
 
-  /* 背景は白黒、点はマイマップのレイヤ色。木本だけ四角にして形でも見分ける */
+  /* 背景は建物だけの黒、点はマイマップのレイヤ色。木本だけ四角にして形でも見分ける */
   .pin { box-sizing: border-box; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid #fff; background: var(--c); color: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
   .pin.tree { border-radius: 4px; }
   .legend .pin { width: 20px; height: 20px; flex: none; border: 0; box-shadow: none; }
@@ -47,13 +46,20 @@
 <div id="map"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.vectorgrid@1.3.0/dist/Leaflet.VectorGrid.bundled.min.js" integrity="sha384-QDTA8MXPewzk8Ryt7UyfUmk+WcHcVYLcxAydowJk1WPgwjdXOIlJIDz25ITLVwTl" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script>
-  const map = L.map('map').setView([36.5528, 136.6598], 17);
-  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
-    maxZoom: 20, maxNativeZoom: 18,
-    attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>'
+  const map = L.map('map', { minZoom: 15, maxZoom: 20 }).setView([36.5528, 136.6598], 17);
+  // 背景は建物(BldA)だけを黒で塗り、道路・川・文字・線は描かない。
+  // 建物が全棟そろうのはズーム16のデータなので、どの縮尺でも16を使う。
+  L.vectorGrid.protobuf('https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf', {
+    rendererFactory: L.svg.tile, interactive: false,
+    minNativeZoom: 16, maxNativeZoom: 16, maxZoom: 20,
+    vectorTileLayerStyles: new Proxy({}, {
+      get: (t, name) => name === 'BldA' ? { fill: true, fillColor: '#000', fillOpacity: 1, stroke: false } : []
+    }),
+    attribution: '<a href="https://maps.gsi.go.jp/development/vt.html">国土地理院 最適化ベクトルタイル</a>を加工して作成'
   }).addTo(map);
 
   const SVG = {
