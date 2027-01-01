@@ -13,6 +13,9 @@
   header p { font-size: 12px; margin: 2px 0 0; color: #555; }
   #map { flex: 1; min-height: 0; background: #fff; font-family: inherit; }
 
+  /* タイル境界で建物が切れて白い線に見えるのを防ぐ */
+  .leaflet-tile-pane svg { overflow: visible !important; }
+
   .legend { background: #fff; border: 1px solid #111; font-size: 13px; }
   .legend summary { padding: 10px 12px; cursor: pointer; font-weight: 600; }
   .legend-body { padding: 0 12px 8px; max-height: 60vh; overflow-y: auto; }
