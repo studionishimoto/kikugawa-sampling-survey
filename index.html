@@ -74,8 +74,8 @@
     const n = typeOf(p.folder) === 'sound' && p.name.match(/^(\d{6})_/);
     return n ? '20' + n[1] : '';
   }
-  // 調査日の古い順に割り当てる色。彩度を抑えてトーンをそろえている
-  const PALETTE = ['#B3B84A', '#2C7A5B', '#5FA0D6', '#CC5F36', '#6F4A91', '#C2628A', '#4FA3A8', '#A57C4A'];
+  // 調査日の古い順に割り当てる色。白黒の背景の上で見分けやすいよう、彩度と明るさに差をつけている
+  const PALETTE = ['#C2CB1E', '#0E8757', '#379CEB', '#EE5320', '#7635B3', '#DB3F86', '#18A9B0', '#B4762A'];
   const NO_DATE = '#85817A';
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const SHAPE = {

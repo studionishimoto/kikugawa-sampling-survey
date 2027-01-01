@@ -259,20 +259,8 @@ const MAP_POINTS = [
       "https://lh3.googleusercontent.com/d/1fqotMVcwCiEvO5cclQG613jjIVCIe44K=w600",
       "https://lh3.googleusercontent.com/d/1k9Wc5GjTbhNNy8Baze_xs4HPFS4yATqW=w600",
       "https://lh3.googleusercontent.com/d/1x1pVbfEicQ9XxJXQquAWujSjnOExfauS=w600",
-      "https://lh3.googleusercontent.com/d/10Zscti6Tn9POqkIhO7Rt8a6E_otFuOyH=w600"
-    ]
-  },
-  {
-    "id": 21,
-    "name": "W03",
-    "lat": 36.5533428,
-    "lng": 136.6595903,
-    "folder": "IG_2026Wood",
-    "color": "#795548",
-    "text": "",
-    "driveId": null,
-    "images": [
-      "https://lh3.googleusercontent.com/d/1nlu0W9vJGPBzMoK_RQiziYdj9b9JRZnf=w600"
+      "https://lh3.googleusercontent.com/d/10Zscti6Tn9POqkIhO7Rt8a6E_otFuOyH=w600",
+      "https://lh3.googleusercontent.com/d/1I8lNfUTsb3Sa0zfRBsmqkg4TqvYr1Eaa=w600"
     ]
   },
   {
@@ -289,7 +277,8 @@ const MAP_POINTS = [
       "https://lh3.googleusercontent.com/d/1gtXIwV_bpXE_aszi9Sl8o2q6EFo-9_xz=w600",
       "https://lh3.googleusercontent.com/d/1CcXGhzloeQ_zjSLKdp_hYtMNgieNHhZN=w600",
       "https://lh3.googleusercontent.com/d/1fq5kdmiPn_nXTDqTGtPvP3zjWJzW2X4h=w600",
-      "https://lh3.googleusercontent.com/d/1zYKZ6MoT9QKXTSQT7TILFnfaQDlZbDV2=w600"
+      "https://lh3.googleusercontent.com/d/1zYKZ6MoT9QKXTSQT7TILFnfaQDlZbDV2=w600",
+      "https://lh3.googleusercontent.com/d/1s7Lw7-TL1ejUvYZ7pxeB6ZxuQ7NalVOl=w600"
     ]
   },
   {
@@ -305,7 +294,8 @@ const MAP_POINTS = [
       "https://lh3.googleusercontent.com/d/1NdDhxRBWQ8COGkg1PsrtLtA33iTc3DXP=w600",
       "https://lh3.googleusercontent.com/d/1OkTmRzjxH-WZi4p5cqJ-qALlsFwYnbes=w600",
       "https://lh3.googleusercontent.com/d/1MrVb_ZeiI_-MWDSCcHtdGWzk2l0vCXbM=w600",
-      "https://lh3.googleusercontent.com/d/1-9mDED7ym_SXxjEA-aWwl87Kbb_XK41s=w600"
+      "https://lh3.googleusercontent.com/d/1-9mDED7ym_SXxjEA-aWwl87Kbb_XK41s=w600",
+      "https://lh3.googleusercontent.com/d/1AKE1YPXJQo8Mws5wO_o0Ttn4TdcidEtL=w600"
     ]
   },
   {
