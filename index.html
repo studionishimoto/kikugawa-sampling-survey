@@ -4,236 +4,149 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KIKUGAWA sampling survey ― 植物とサウンドのマップ</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
-  #map { position: absolute; top: 56px; bottom: 0; left: 0; right: 0; }
-  header {
-    height: 56px; display: flex; align-items: center; gap: 12px;
-    padding: 0 16px; background: #1b2a1f; color: #fff; box-sizing: border-box;
-  }
-  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
-  header p { font-size: 12px; margin: 0; opacity: .75; }
-  .combined-legend {
-    background: rgba(255,255,255,.97); border-radius: 8px; padding: 10px 12px;
-    font-size: 13px; box-shadow: 0 1px 6px rgba(0,0,0,.3); line-height: 1.9;
-    min-width: 180px;
-  }
-  .combined-legend label {
-    display: flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap;
-  }
-  .combined-legend input[type="checkbox"] { margin: 0; cursor: pointer; }
-  .combined-legend .dot {
-    display: inline-block; width: 11px; height: 11px; border-radius: 50%;
-    border: 1px solid rgba(0,0,0,.15); flex: none;
-  }
-  .popup-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-  .popup-text { font-size: 13px; white-space: pre-line; margin: 6px 0; color: #333; }
-  .popup-img { width: 100%; max-width: 100%; border-radius: 6px; margin-top: 4px; display:block; box-sizing: border-box; }
-  .popup-img.hidden { display: none; }
-  .popup-audio-wrap { margin-top: 8px; display: flex; align-items: center; justify-content: center; }
-  .popup-audio-wrap iframe { width: 100%; height: 40px; border: 0; border-radius: 6px; box-sizing: border-box; display: block; }
-  .no-audio { font-size: 12px; color: #b00020; margin-top: 6px; }
-  .no-photo {
-    font-size: 12px; color: #999; margin-top: 6px; padding: 18px 0;
-    text-align: center; background: #f2f2f2; border-radius: 6px;
-  }
-  .leaflet-popup-content {
-    margin: 12px 14px;
-    width: 380px !important;
-    max-height: 460px;
-    overflow-y: auto;
-    box-sizing: border-box;
-  }
-  .leaflet-popup-content-wrapper { border-radius: 10px; }
-  .badge-icon {
-    display: flex; align-items: center; justify-content: center;
-    width: 30px; height: 30px; border-radius: 50%;
-    border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
-    font-size: 15px; line-height: 1;
-  }
+  html, body { margin: 0; height: 100%; color: #111; background: #fff; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #111; }
+  h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header p { font-size: 12px; margin: 2px 0 0; color: #555; }
+  #map { flex: 1; min-height: 0; background: #f4f4f4; font-family: inherit; }
+  .leaflet-tile-pane { filter: grayscale(1) contrast(1.08); }
+
+  .legend { background: #fff; border: 1px solid #111; font-size: 13px; }
+  .legend summary { padding: 10px 12px; cursor: pointer; font-weight: 600; }
+  .legend-body { padding: 0 12px 8px; max-height: 60vh; overflow-y: auto; }
+  .legend label { display: flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; padding: 4px 0; }
+  .legend input { margin: 0; accent-color: #111; }
+  .legend .n { margin-left: auto; padding-left: 12px; color: #666; font-variant-numeric: tabular-nums; }
+
+  /* 背景は白黒、点はマイマップのレイヤ色。木本だけ四角にして形でも見分ける */
+  .pin { box-sizing: border-box; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid #fff; background: var(--c); color: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .pin.tree { border-radius: 4px; }
+  .legend .pin { width: 20px; height: 20px; flex: none; border: 0; box-shadow: none; }
+  .legend .pin svg { width: 12px; height: 12px; }
+
+  .leaflet-popup-content-wrapper { border-radius: 0; border: 1px solid #111; box-shadow: none; }
+  .leaflet-popup-content { margin: 14px; max-height: 56vh; overflow-y: auto; }
+  .popup-title { font-weight: 700; font-size: 14px; padding-right: 14px; }
+  .popup-text { font-size: 13px; white-space: pre-line; margin: 6px 0; line-height: 1.6; }
+  .popup-img { width: 100%; margin-top: 8px; display: block; }
+  .popup-audio { width: 100%; height: 60px; border: 0; margin-top: 8px; display: block; }
+  .popup-sound { width: 100%; height: 40px; margin-top: 8px; display: block; }
+  .none { font-size: 12px; color: #666; margin-top: 8px; }
 </style>
 </head>
 <body>
-
 <header>
   <div>
     <h1>KIKUGAWA sampling survey</h1>
     <p>Informal Green and Urban Soundscape</p>
   </div>
 </header>
-
 <div id="map"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script>
-  const map = L.map('map', { zoomControl: true }).setView([36.5528, 136.6598], 17);
-
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 20,
-    attribution: '&copy; OpenStreetMap contributors'
+  const map = L.map('map').setView([36.5528, 136.6598], 17);
+  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+    maxZoom: 20, maxNativeZoom: 18,
+    attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>'
   }).addTo(map);
 
-  // 雑草(日付フォルダ)の表示ラベルは動的に生成(YYYY/MM/DD)。木質個体・FRは固定ラベル。
-  const FIXED_LABELS = {
-    "IG_2026Wood": "Informal Green (Woody)",
-    "US_2026": "Urban Soundscape"
+  const SVG = {
+    plant: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 6 8 4 4 4c0 5 3 8 8 8"/><path d="M12 14C12 10 15 8 19 8c0 4.5-3 7-7 7"/></svg>',
+    tree: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2L6.5 11h2.6L4.5 19H11v3h2v-3h6.5l-4.6-8h2.6z"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9v6M9.5 5.5v13M13 8.5v7M16.5 3.5v17M20 10v4"/></svg>'
   };
+  const typeOf = f => f.startsWith('US_') ? 'sound' : /Wood$/.test(f) ? 'tree' : 'plant';
 
-  function weedLabel(folder) {
-    // IG_20260409 のような "IG_"+年4桁+月2桁+日2桁 を分解する
-    const m = folder.match(/^IG_(\d{4})(\d{2})(\d{2})$/);
-    if (!m) return folder;
-    return "Informal Green (" + m[1] + "/" + m[2] + "/" + m[3] + ")";
+  function labelOf(f) {
+    const d = f.match(/^IG_(\d{4})(\d{2})(\d{2})$/);
+    if (d) return `Informal Green (${d[1]}/${d[2]}/${d[3]})`;
+    const y = f.match(/^(IG|US)_(\d{4})/);
+    if (!y) return f;
+    return (y[1] === 'US' ? 'Urban Soundscape' : 'Informal Green (Woody)') + (y[2] === '2026' ? '' : ' ' + y[2]);
   }
+  const rank = f => ({ plant: 0, tree: 1, sound: 2 })[typeOf(f)] + f;
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#37474F';
+  const pin = (f, c) => `<div class="pin ${typeOf(f)}" style="--c:${hex(c)}">${SVG[typeOf(f)]}</div>`;
 
-  // フォルダごとのピクトサイン種別
-  const FOLDER_ICON_TYPE_DEFAULT = "plant";
-  const FOLDER_ICON_TYPE = {
-    "US_2026": "sound",
-    "IG_2026Wood": "tree"
-  };
-
-  // 雑草(日付フォルダ)を判定する正規表現。IG_20260409のような "IG_"+8桁の日付。
-  const WEED_FOLDER_RE = /^IG_\d{8}$/;
-
-  // プロット色: マイマップ側で各レイヤに設定された色をそのまま使う
-  // (data.js の各ポイントに color として反映済み)。
-  function buildFolderColors() {
-    const colors = {};
-    MAP_POINTS.forEach(function (p) {
-      if (!colors[p.folder]) colors[p.folder] = p.color;
-    });
-    return colors;
-  }
-
-  const FOLDER_COLOR = buildFolderColors();
-
-  // 凡例・チェックボックスに表示する順番(時系列の雑草 → 雑草(木質) → フィールドレコーディング)
-  const FOLDER_ORDER = Array.from(new Set(MAP_POINTS.map(function (p) { return p.folder; })))
-    .filter(function (f) { return WEED_FOLDER_RE.test(f); })
-    .sort()
-    .concat(["IG_2026Wood", "US_2026"]);
-
-  const FOLDER_LABELS = {};
-  FOLDER_ORDER.forEach(function (f) {
-    FOLDER_LABELS[f] = FIXED_LABELS[f] || weedLabel(f);
-  });
-
-  // 白抜きのピクトグラム風SVG(植物・音の波長・木)
-  const ICON_SVG = {
-    plant: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M12 21V11"/>' +
-      '<path d="M12 11C12 6 8 4 4 4c0 5 3 8 8 8"/>' +
-      '<path d="M12 14C12 10 15 8 19 8c0 4.5-3 7-7 7"/>' +
-      '</svg>',
-    sound: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">' +
-      '<line x1="3" y1="12" x2="3" y2="12"/>' +
-      '<path d="M6 9v6"/>' +
-      '<path d="M9.5 5.5v13"/>' +
-      '<path d="M13 8.5v7"/>' +
-      '<path d="M16.5 3.5v17"/>' +
-      '<path d="M20 10v4"/>' +
-      '</svg>',
-    tree: '<svg viewBox="0 0 24 24" width="17" height="17" fill="#fff" stroke="none">' +
-      '<path d="M12 2L6.5 11h2.6L4.5 19H11v3h2v-3h6.5l-4.6-8h2.6z"/>' +
-      '</svg>'
-  };
-
-  const layerGroups = {};
-  const bounds = [];
-
-  function makeIcon(p) {
-    const type = FOLDER_ICON_TYPE[p.folder] || FOLDER_ICON_TYPE_DEFAULT;
-    const svg = ICON_SVG[type];
-    return L.divIcon({
-      className: '',
-      html: '<div class="badge-icon" style="background:' + p.color + '">' + svg + '</div>',
-      iconSize: [30, 30],
-      iconAnchor: [15, 15],
-      popupAnchor: [0, -14]
-    });
-  }
-
-  MAP_POINTS.forEach(function (p) {
-    p.color = FOLDER_COLOR[p.folder] || p.color;
-  });
-
-  MAP_POINTS.forEach(function (p) {
-    const folder = p.folder;
-    if (!layerGroups[folder]) {
-      layerGroups[folder] = L.layerGroup().addTo(map);
+  function popupHtml(p) {
+    let h = `<div class="popup-title">${esc(p.name)}</div>`;
+    if (p.text) h += `<div class="popup-text">${esc(p.text)}</div>`;
+    if (typeOf(p.folder) === 'sound') {
+      h += /^sounds\/[\w.-]+$/.test(p.audio || '')
+        ? `<audio class="popup-sound" controls preload="none" src="${p.audio}"></audio>`
+        : p.driveId
+        ? `<iframe class="popup-audio" title="音源" src="https://drive.google.com/file/d/${encodeURIComponent(p.driveId)}/preview" allow="autoplay"></iframe>`
+        : '<div class="none">音源なし</div>';
     }
+    const imgs = (p.images || []).filter(u => u.startsWith('https://'));
+    h += imgs.map(u => `<img class="popup-img" src="${esc(u)}" alt="${esc(p.name)}">`).join('');
+    if (!imgs.length) h += '<div class="none">写真なし</div>';
+    return h;
+  }
 
-    const marker = L.marker([p.lat, p.lng], { icon: makeIcon(p) });
-
-    let html = '<div class="popup-title">' + escapeHtml(p.name) + '</div>';
-    if (p.text) {
-      html += '<div class="popup-text">' + escapeHtml(p.text) + '</div>';
-    }
-    if (p.images && p.images.length) {
-      p.images.forEach(function (src) {
-        html += '<img class="popup-img" src="' + src + '" loading="lazy" ' +
-          'onerror="this.onerror=null;this.outerHTML=\'&lt;div class=&quot;no-photo&quot;&gt;写真未配置&lt;/div&gt;\';">';
+  // 写真が読み込まれて高さが変わったら、吹き出しが画面内に収まるよう位置を直す
+  const nodes = new Map();
+  let openPopup = null;
+  map.on('popupopen', e => openPopup = e.popup).on('popupclose', () => openPopup = null);
+  function popupNode(p) {
+    if (!nodes.has(p)) {
+      const d = document.createElement('div');
+      d.innerHTML = popupHtml(p);
+      d.querySelectorAll('img').forEach(im => {
+        im.onload = () => d.isConnected && openPopup && openPopup.update();
+        im.onerror = () => { im.outerHTML = '<div class="none">写真を読み込めません</div>'; };
       });
-    } else if (folder !== 'US_2026') {
-      html += '<div class="no-photo">写真未配置</div>';
+      nodes.set(p, d);
     }
-    if (folder === 'US_2026') {
-      if (p.driveId) {
-        html += '<div class="popup-audio-wrap">' +
-          '<iframe src="https://drive.google.com/file/d/' + p.driveId + '/preview" allow="autoplay"></iframe>' +
-          '</div>';
-      } else {
-        html += '<div class="no-audio">※ 音源が未登録です</div>';
-      }
-    }
-
-    marker.bindPopup(html, { maxWidth: 380, minWidth: 380 });
-    marker.addTo(layerGroups[folder]);
-    bounds.push([p.lat, p.lng]);
-  });
-
-  if (bounds.length) {
-    map.fitBounds(bounds, { padding: [30, 30] });
+    return nodes.get(p);
   }
 
-  // 凡例とレイヤ切り替えチェックボックスを1つにまとめたカスタムコントロール
-  const CombinedLegend = L.Control.extend({
-    options: { position: 'topright' },
-    onAdd: function () {
-      const container = L.DomUtil.create('div', 'combined-legend');
-      FOLDER_ORDER.forEach(function (folder) {
-        if (!layerGroups[folder]) return;
-        const row = L.DomUtil.create('label', '', container);
-        const checkbox = L.DomUtil.create('input', '', row);
-        checkbox.type = 'checkbox';
-        checkbox.checked = true;
-        checkbox.addEventListener('change', function () {
-          if (checkbox.checked) {
-            map.addLayer(layerGroups[folder]);
-          } else {
-            map.removeLayer(layerGroups[folder]);
-          }
-        });
-        const dot = L.DomUtil.create('span', 'dot', row);
-        dot.style.background = FOLDER_COLOR[folder] || '#3388ff';
-        row.appendChild(document.createTextNode(FOLDER_LABELS[folder] || folder));
-      });
-      L.DomEvent.disableClickPropagation(container);
-      return container;
-    }
-  });
-  map.addControl(new CombinedLegend());
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+  const layers = {};   // folder -> {group, color, count}
+  function addPoints(points) {
+    points.forEach(p => {
+      if (!isFinite(p.lat) || !isFinite(p.lng)) return;
+      const l = layers[p.folder] || (layers[p.folder] = { group: L.layerGroup().addTo(map), color: p.color, count: 0 });
+      l.count++;
+      const w = Math.min(340, window.innerWidth - 70);
+      L.marker([p.lat, p.lng], {
+        title: p.name, alt: p.name,
+        icon: L.divIcon({ className: '', html: pin(p.folder, l.color), iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12] })
+      }).bindPopup(() => popupNode(p), { minWidth: w, maxWidth: w }).addTo(l.group);
+    });
+    drawLegend();
   }
+
+  const box = L.DomUtil.create('details', 'legend');
+  box.open = window.innerWidth > 640;
+  box.innerHTML = '<summary>凡例・表示</summary><div class="legend-body"></div>';
+  L.DomEvent.disableClickPropagation(box).disableScrollPropagation(box);
+  const Legend = L.Control.extend({ options: { position: 'topright' }, onAdd: () => box });
+  map.addControl(new Legend());
+
+  function drawLegend() {
+    const body = box.querySelector('.legend-body');
+    body.textContent = '';
+    Object.keys(layers).sort((a, b) => rank(a) < rank(b) ? -1 : 1).forEach(f => {
+      const l = layers[f], row = L.DomUtil.create('label', '', body);
+      row.innerHTML = `<input type="checkbox">${pin(f, l.color)}<span>${esc(labelOf(f))}</span><span class="n">${l.count}</span>`;
+      const cb = row.firstChild;
+      cb.checked = map.hasLayer(l.group);
+      cb.onchange = () => cb.checked ? map.addLayer(l.group) : map.removeLayer(l.group);
+    });
+  }
+
+  addPoints(MAP_POINTS);
+  map.fitBounds(MAP_POINTS.map(p => [p.lat, p.lng]), { padding: [30, 30] });
+
+  // 入力ページから送られ、スプレッドシートで「公開」にした記録を重ねる
+  if (SYNC_URL) fetch(SYNC_URL).then(r => r.json()).then(d => addPoints(d.points || [])).catch(e => console.warn('記録を読み込めません', e));
 </script>
-
 </body>
 </html>

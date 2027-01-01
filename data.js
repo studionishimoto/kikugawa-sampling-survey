@@ -449,7 +449,8 @@ const MAP_POINTS = [
     "driveId": "1_r6NA-nhm0U076bBISgIcajKm4TiBNM6",
     "images": [
       "https://lh3.googleusercontent.com/d/1-ETYSuiypQU1WSvM0IQzmZwbswoPHllW=w600"
-    ]
+    ],
+    "audio": "sounds/us34.mp3"
   },
   {
     "id": 35,
@@ -462,7 +463,8 @@ const MAP_POINTS = [
     "driveId": "1ZcMz9g98yBGinHVvdSb0n7wUZZKixXWL",
     "images": [
       "https://lh3.googleusercontent.com/d/1uOrHkfd_5E50HBMxdg7nemQetHYG4Mmn=w600"
-    ]
+    ],
+    "audio": "sounds/us35.mp3"
   },
   {
     "id": 36,
@@ -475,7 +477,8 @@ const MAP_POINTS = [
     "driveId": "1fjP9VMYrHIcAyLth3z6Cwe8tZjBstF_R",
     "images": [
       "https://lh3.googleusercontent.com/d/1H7l7umihtjzZpmMKiMj90FWT63YGFotR=w600"
-    ]
+    ],
+    "audio": "sounds/us36.mp3"
   },
   {
     "id": 37,
@@ -488,7 +491,8 @@ const MAP_POINTS = [
     "driveId": "1IqAyIgYR4_KBbsZvn1WIzoNgWyOLq4XH",
     "images": [
       "https://lh3.googleusercontent.com/d/1FzqBxR-mz_53nRa00neFNEIHBRnDxrwr=w600"
-    ]
+    ],
+    "audio": "sounds/us37.mp3"
   },
   {
     "id": 38,
@@ -501,7 +505,8 @@ const MAP_POINTS = [
     "driveId": "1K5HredUzJ7xb_Lecapoi-cR0YtQ_Pfrf",
     "images": [
       "https://lh3.googleusercontent.com/d/1p9OiuMPtNPPhI6q-yGesjH6iNACw-9pd=w600"
-    ]
+    ],
+    "audio": "sounds/us38.mp3"
   },
   {
     "id": 39,
@@ -514,7 +519,8 @@ const MAP_POINTS = [
     "driveId": "1eCYJ573zPjtY96kw_WrweRQKZ0eXPDIK",
     "images": [
       "https://lh3.googleusercontent.com/d/1bI11LJbRW4nWckTM53KGPl6XeyCEsxnT=w600"
-    ]
+    ],
+    "audio": "sounds/us39.mp3"
   },
   {
     "id": 40,
@@ -527,7 +533,8 @@ const MAP_POINTS = [
     "driveId": "130Or9XWkGnC8twJT6_DJ-85aFxDUWr1A",
     "images": [
       "https://lh3.googleusercontent.com/d/1p9s5cAIB259U4sLHMbJRa2HKVxPRftD1=w600"
-    ]
+    ],
+    "audio": "sounds/us40.mp3"
   },
   {
     "id": 41,
@@ -540,7 +547,8 @@ const MAP_POINTS = [
     "driveId": "1oL2rt4c0T1PlqNHhhP0J3trTZ-y1X-ap",
     "images": [
       "https://lh3.googleusercontent.com/d/1wSPjPRaTufOzjOKL4Z_Tu6L5lCVbIZzK=w600"
-    ]
+    ],
+    "audio": "sounds/us41.mp3"
   },
   {
     "id": 42,
@@ -553,7 +561,8 @@ const MAP_POINTS = [
     "driveId": "1CUiXQBiMfkOPPYNBob0IWYciN7_cyoNI",
     "images": [
       "https://lh3.googleusercontent.com/d/14xb6Pj19owarZxWD3mclDY0kDST9blpJ=w600"
-    ]
+    ],
+    "audio": "sounds/us42.mp3"
   },
   {
     "id": 43,
@@ -566,7 +575,8 @@ const MAP_POINTS = [
     "driveId": "1uj1ESGeuJe49fdyN3vVANSXuQKlWZatb",
     "images": [
       "https://lh3.googleusercontent.com/d/17Ze_-dnLloL69if7fWf0u0IlRTsbapyl=w600"
-    ]
+    ],
+    "audio": "sounds/us43.mp3"
   },
   {
     "id": 44,
@@ -579,7 +589,8 @@ const MAP_POINTS = [
     "driveId": "1_RvqFcBHJPqTu_fFqKO4wQopkn5XUPjW",
     "images": [
       "https://lh3.googleusercontent.com/d/1xE5G639csZrM5R5A7-M5mLqcTutfZheB=w600"
-    ]
+    ],
+    "audio": "sounds/us44.mp3"
   },
   {
     "id": 45,
@@ -592,7 +603,8 @@ const MAP_POINTS = [
     "driveId": "1zq0m83kp9G4tIkSqOD8USQpqf8vBWwkQ",
     "images": [
       "https://lh3.googleusercontent.com/d/1OySUunNj5gVzP5I4k50afK-AhOgKnhI3=w600"
-    ]
+    ],
+    "audio": "sounds/us45.mp3"
   },
   {
     "id": 46,
@@ -659,6 +671,167 @@ const MAP_POINTS = [
     "driveId": null,
     "images": [
       "https://lh3.googleusercontent.com/d/13VUxgXVqw12yqG5UTFlnk8dfwjhwfRfl=w600"
+    ]
+  },
+  {
+    "id": 51,
+    "name": "260731_暗渠を流れる用水の音",
+    "lat": 36.5551496,
+    "lng": 136.6582308,
+    "folder": "US_2026",
+    "color": "#FF5252",
+    "text": "",
+    "driveId": "10X5BNFR1L6m4rIa3HVwki0poy8dhmPff",
+    "images": [
+      "https://lh3.googleusercontent.com/d/1YxfZ4glMpQSFAdHMPPGvEoD5zy6K84Ou=w600"
+    ],
+    "audio": "sounds/us51.mp3"
+  },
+  {
+    "id": 52,
+    "name": "260731_蝉その一",
+    "lat": 36.5540924,
+    "lng": 136.659731,
+    "folder": "US_2026",
+    "color": "#FF5252",
+    "text": "",
+    "driveId": "1v3FwaYXauwDuYsAcI64wlbkdgFzP27AS",
+    "images": [
+      "https://lh3.googleusercontent.com/d/1nd_LWnOfZhjnWtyF0Xl0cOgW6n_Zr753=w600"
+    ],
+    "audio": "sounds/us52.mp3"
+  },
+  {
+    "id": 53,
+    "name": "260731_蝉その二",
+    "lat": 36.5512117,
+    "lng": 136.6610399,
+    "folder": "US_2026",
+    "color": "#FF5252",
+    "text": "",
+    "driveId": "1LYHgWa13zNLZe52NcVf-XtkSIlxECacf",
+    "images": [
+      "https://lh3.googleusercontent.com/d/1yyZQ-bbLIvemiEYJegdCc8m8OVRU_fqX=w600"
+    ],
+    "audio": "sounds/us53.mp3"
+  },
+  {
+    "id": 54,
+    "name": "260731_自動販売機の音",
+    "lat": 36.5520638,
+    "lng": 136.6590505,
+    "folder": "US_2026",
+    "color": "#FF5252",
+    "text": "",
+    "driveId": "1xnsHP-GTGNGPpWOeFshHXYGTC1znbXwy",
+    "images": [
+      "https://lh3.googleusercontent.com/d/10334d3Ow7s0N5a6jBEE5SczZJOMVngyq=w600"
+    ],
+    "audio": "sounds/us54.mp3"
+  },
+  {
+    "id": 55,
+    "name": "261005_民家解体の音",
+    "lat": 36.5525665,
+    "lng": 136.6584386,
+    "folder": "US_2026",
+    "color": "#FF5252",
+    "text": "",
+    "driveId": "1tWLMGNBqDmB4vE1OBysmy9uLIFjTwywE",
+    "images": [
+      "https://lh3.googleusercontent.com/d/1m9G-_0Z2KoyjIn8yp9fML1u1uOwVY_9R=w600"
+    ],
+    "audio": "sounds/us55.mp3"
+  },
+  {
+    "id": 56,
+    "name": "アカジソ",
+    "lat": 36.5535328,
+    "lng": 136.6593513,
+    "folder": "IG_20261005",
+    "color": "#0097A7",
+    "text": "赤紫蘇、学名: Perilla frutescens var. crispa f. purpurea",
+    "driveId": null,
+    "images": [
+      "https://lh3.googleusercontent.com/d/1OPl8eNK5te4k32L2w7-ULuR8RLwTV3vW=w600"
+    ]
+  },
+  {
+    "id": 57,
+    "name": "イヌタデ",
+    "lat": 36.5520553,
+    "lng": 136.6594699,
+    "folder": "IG_20261005",
+    "color": "#0097A7",
+    "text": "犬蓼、学名: Persicaria longiseta",
+    "driveId": null,
+    "images": [
+      "https://lh3.googleusercontent.com/d/1pW91JJV8pHrRyAFxcrhUanH2eQCMSoOp=w600"
+    ]
+  },
+  {
+    "id": 58,
+    "name": "ユウゲショウ",
+    "lat": 36.5522279,
+    "lng": 136.6589511,
+    "folder": "IG_20261005",
+    "color": "#0097A7",
+    "text": "夕化粧、学名: Oenothera rosea",
+    "driveId": null,
+    "images": [
+      "https://lh3.googleusercontent.com/d/1YuZC3rMqPzLXHNbks9ihJCgarET43oQF=w600"
+    ]
+  },
+  {
+    "id": 59,
+    "name": "クワサワ",
+    "lat": 36.5526119,
+    "lng": 136.6605501,
+    "folder": "IG_20261005",
+    "color": "#0097A7",
+    "text": "桑草、学名: Fatoua villosa",
+    "driveId": null,
+    "images": [
+      "https://lh3.googleusercontent.com/d/1p8hMfUJnYOmGuTtuAE3peO0vaIR7o8NS=w600"
+    ]
+  },
+  {
+    "id": 60,
+    "name": "アサガオ",
+    "lat": 36.5512637,
+    "lng": 136.6595099,
+    "folder": "IG_20261005",
+    "color": "#0097A7",
+    "text": "朝顔、学名: Ipomoea nil",
+    "driveId": null,
+    "images": [
+      "https://lh3.googleusercontent.com/d/1mWE61S9ZDFkDENo3gtErzSyd3iCm--N4=w600"
+    ]
+  },
+  {
+    "id": 61,
+    "name": "レモンバーム",
+    "lat": 36.5513235,
+    "lng": 136.6595663,
+    "folder": "IG_20261005",
+    "color": "#0097A7",
+    "text": "香水薄荷、学名: Melissa officinalis",
+    "driveId": null,
+    "images": [
+      "https://lh3.googleusercontent.com/d/1TTyDnw8JBdkq30kbHPNphyHKV-t13BhO=w600"
+    ]
+  },
+  {
+    "id": 62,
+    "name": "ミズヒキ",
+    "lat": 36.5525726,
+    "lng": 136.6594729,
+    "folder": "IG_20261005",
+    "color": "#0097A7",
+    "text": "水引、学名: Persicaria filiformis",
+    "driveId": null,
+    "images": [
+      "https://lh3.googleusercontent.com/d/16-ebg2cBJTWqEAR1AjjD2ntIUnVsNx4j=w600"
     ]
   }
 ];
